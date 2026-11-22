@@ -1,17 +1,29 @@
 // Path: components/AuthProvider.tsx
-// Version: 3.3.0 - Fixed pages getting stuck on "Loading..." until refreshed. The sign-in listener
+// Version: 3.4.0 - A banned member is signed out as soon as their account loads, however they signed
+//                  in (the Sign In page's email and password form didn't check) and even if they
+//                  were already signed in when banned. They land on the Sign In page with
+//                  "Your account has been banned."
+// Previous: 3.3.0 - Fixed pages getting stuck on "Loading..." until refreshed. The sign-in listener
 //                  waited on a database query inside Supabase's own sign-in lock; when the login
 //                  token refreshed in the background, every other query on the page waited behind
 //                  it forever. The profile now loads just after the listener returns, and a token
 //                  refresh no longer reloads the profile at all.
 // Previous: 3.2.0 - BULLETPROOF FIX: Detect and clear stale sessions on load
-// Date: 2026-10-11
+// Date: 2026-11-21
 
 'use client';
 
 import { createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { User } from '@/lib/types';
+
+// Banned: sign out on this device and go to the Sign In page with the reason
+async function signOutBanned() {
+  await supabase.auth.signOut({ scope: 'local' });
+  if (typeof window !== 'undefined') {
+    window.location.href = '/signin?error=' + encodeURIComponent('Your account has been banned.');
+  }
+}
 
 type AuthContextType = {
   user: User | null;
@@ -123,7 +135,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           const elapsed = Date.now() - startTime;
           console.log(`🟢 Profile fetch took ${elapsed}ms`);
           
-          if (userProfile) {
+          if (userProfile?.is_banned) {
+            setUser(null);
+            await signOutBanned();
+          } else if (userProfile) {
             console.log('✅ User loaded:', userProfile.full_name);
             setUser(userProfile as User);
           } else {
@@ -231,7 +246,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const elapsed = Date.now() - startTime;
         console.log(`🔵 Profile fetch took ${elapsed}ms`);
         
-        if (userProfile) {
+        if (userProfile?.is_banned) {
+          setUser(null);
+          await signOutBanned();
+        } else if (userProfile) {
           console.log('✅ Profile loaded:', userProfile.full_name);
           setUser(userProfile as User);
         } else {
