@@ -1,5 +1,8 @@
 // app/profile/edit/page.tsx
-// Version: 3.3.0 - "Weekly email update" (Friday mornings, opt-in, off unless ticked); super admins
+// Version: 3.3.1 - Saving this page counts as answering the weekly email question, so the one-time
+//                  "Want the weekly email update?" box (components/DigestPrompt.tsx) doesn't ask again.
+//                  Needs sql/2026-11-28-digest-prompt.sql
+// Previous: 3.3.0 - "Weekly email update" (Friday mornings, opt-in, off unless ticked); super admins
 //                  can send themselves this week's to check it. Needs sql/2026-11-02-weekly-digest.sql
 // Previous: 3.2.0 - Phone & Browser Notifications work (components/PushToggle.tsx): turned on per
 //                  device, saved right away. The page no longer saves notify_push itself.
@@ -9,7 +12,7 @@
 //                  never chose). Text message and browser notifications marked "coming soon".
 //                  Needs sql/2026-10-22-alert-notifications.sql
 // Previous: 3.0.1 - Added visual feedback for required fields (first/last name)
-// Date: 2026-11-02
+// Date: 2026-11-28
 
 'use client';
 
@@ -185,6 +188,7 @@ export default function ProfileEditPage() {
         notify_email: notifyEmail,
         notify_inbox: notifyInbox,
         digest_email: digestEmail,
+        digest_asked_at: new Date().toISOString(),
         notify_prefs_saved_at: new Date().toISOString(),
         notify_sms: notifySms,
         alert_subscriptions: alertSubscriptions,

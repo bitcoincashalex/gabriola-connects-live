@@ -1,11 +1,13 @@
 // app/layout.tsx
-// v4.6.0 - Share picture (public/og-share.jpg) shown when a link to the site is posted on
+// v4.7.0 - Asks signed-in members once if they want the weekly email update (components/DigestPrompt.tsx)
+// Previous: v4.6.0 - Share picture (public/og-share.jpg) shown when a link to the site is posted on
 //          Facebook, in a text or in an email
 // Previous: v4.5.0 - Added LoadingTimeout safety net for infinite loading
-// Date: 2026-10-11
+// Date: 2026-11-28
 import Header from '@/components/Header';
 import { AuthProvider } from '@/components/AuthProvider';
 import LoadingTimeout from '@/components/LoadingTimeout';
+import DigestPrompt from '@/components/DigestPrompt';
 import { Analytics } from '@vercel/analytics/react';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
 import './globals.css';
@@ -79,6 +81,7 @@ export default function RootLayout({
           <Header />
           <main className="flex-1">{children}</main>
           <LoadingTimeout />
+          <DigestPrompt />
         </AuthProvider>
         
         {/* Vercel Analytics */}
