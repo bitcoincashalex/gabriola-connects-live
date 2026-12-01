@@ -1,5 +1,7 @@
 // Path: components/Ferry.tsx
-// Version: 4.3.2 - Live Ferry Cam button goes to ferrycam.ca (the cams' new home; was ferrycam.clayrose.com)
+// Version: 4.4.0 - "Where the ferries are now": live map of the ships on the crossing (components/FerryMap.tsx,
+//                  VesselFinder), under the terminal webcams
+// Previous: 4.3.2 - Live Ferry Cam button goes to ferrycam.ca (the cams' new home; was ferrycam.clayrose.com)
 // Previous: 4.3.1 - Crossing takes about 25 minutes (BC Ferries' figure; was "about 20")
 // Previous: 4.3.0 - Sailings cancelled in a BC Ferries service notice are shown as cancelled in both
 //                  directions (BC Ferries' live page can still say "Upcoming"), and sailings at risk
@@ -30,6 +32,7 @@
 'use client';
 
 import FerryWebcams from '@/components/FerryWebcams';
+import FerryMap from '@/components/FerryMap';
 import { useState, useEffect } from 'react';
 import { Anchor, RefreshCw, AlertTriangle, Radio, ChevronDown, ChevronUp, Video, ExternalLink } from 'lucide-react';
 import { supabase } from '@/lib/supabaseWithTimeout';
@@ -346,6 +349,9 @@ export default function Ferry() {
 
         {/* BC Ferries terminal webcams */}
         <FerryWebcams />
+
+        {/* Live ship positions */}
+        <FerryMap />
 
         {/* Service notices */}
         {liveFresh && liveMeta?.notices && liveMeta.notices.length > 0 && (
