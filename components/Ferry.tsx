@@ -1,5 +1,6 @@
 // Path: components/Ferry.tsx
-// Version: 4.3.1 - Crossing takes about 25 minutes (BC Ferries' figure; was "about 20")
+// Version: 4.3.2 - Live Ferry Cam button goes to ferrycam.ca (the cams' new home; was ferrycam.clayrose.com)
+// Previous: 4.3.1 - Crossing takes about 25 minutes (BC Ferries' figure; was "about 20")
 // Previous: 4.3.0 - Sailings cancelled in a BC Ferries service notice are shown as cancelled in both
 //                  directions (BC Ferries' live page can still say "Upcoming"), and sailings at risk
 //                  of cancellation are marked. "Next" is the next sailing that is actually running;
@@ -451,7 +452,7 @@ export default function Ferry() {
         {/* Links */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <a
-            href="https://ferrycam.clayrose.com/"
+            href="https://ferrycam.ca/"
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center justify-center gap-2 min-h-[48px] bg-[#002774] text-white font-semibold text-sm rounded-xl px-4 hover:bg-[#001d57] transition-colors"
