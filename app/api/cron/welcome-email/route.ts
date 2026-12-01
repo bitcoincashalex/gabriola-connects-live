@@ -1,8 +1,11 @@
 // app/api/cron/welcome-email/route.ts
 // Emails a welcome to people who have just registered. Called every 5 minutes by Supabase
 // pg_cron (timer 'welcome-email', see sql/2026-10-22-welcome-new-members.sql).
-// Version: 1.0.0
-// Date: 2026-10-22
+// Version: 1.1.0 - Members with no postal code are asked to add it (and tick that they live here),
+//                  since that's how the site tells islanders from visitors. Google sign-ups skip the
+//                  form that asks for it.
+// Previous: 1.0.0
+// Date: 2026-12-01
 //
 // Sends through Hostinger from notices@gabriolaconnects.ca, using the login the notices
 // reader already has, so no new secret is needed. Replies go to connects@gabriolaconnects.ca.
@@ -39,6 +42,10 @@ function escapeHtml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+const PROFILE = `${SITE}/profile/edit`;
+const POSTAL_TEXT =
+  "One more thing: please add your postal code to your profile, and tick \"I am a Gabriola Island Resident\" if you live here. It's how the site tells islanders from visitors, and islanders get the Resident badge next to their name. Visitors are welcome too.";
+
 const FEATURES = [
   'Ferry status, updated every 5 minutes',
   'Island alerts for power outages and island notices',
@@ -50,7 +57,7 @@ const FEATURES = [
   'Buy, Sell, Rent & Free',
 ];
 
-function welcomeText(name: string | null, replyTo: string): string {
+function welcomeText(name: string | null, replyTo: string, askPostal: boolean): string {
   return [
     `Hi ${name || 'there'},`,
     '',
@@ -62,6 +69,7 @@ function welcomeText(name: string | null, replyTo: string): string {
     '',
     `There is also a message waiting for you in your inbox on the site: ${SITE}/messages`,
     '',
+    ...(askPostal ? [`${POSTAL_TEXT} Your profile: ${PROFILE}`, ''] : []),
     `If something doesn't work the way you expect, or you have an idea that would make it more useful, reply to this email and it comes straight to me (${replyTo}).`,
     '',
     'Alex',
@@ -69,7 +77,7 @@ function welcomeText(name: string | null, replyTo: string): string {
   ].join('\n');
 }
 
-function welcomeHtml(name: string | null): string {
+function welcomeHtml(name: string | null, askPostal: boolean): string {
   const p = 'margin:0 0 16px 0;';
   return `<!doctype html><html><body style="margin:0;padding:24px;background:#F6F2EA;font-family:Arial,Helvetica,sans-serif;color:#1F2A24;font-size:16px;line-height:1.5">
 <div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #E3DCCF;border-radius:12px;padding:28px">
@@ -78,6 +86,7 @@ function welcomeHtml(name: string | null): string {
 <p style="${p}">Here is what you can use today:</p>
 <ul style="margin:0 0 16px 0;padding-left:22px">${FEATURES.map(f => `<li style="margin:0 0 4px 0">${escapeHtml(f)}</li>`).join('')}</ul>
 <p style="${p}">There is also a message waiting for you in your <a href="${SITE}/messages" style="color:#2D5F3F;font-weight:bold">inbox on the site</a>.</p>
+${askPostal ? `<p style="${p}">${escapeHtml(POSTAL_TEXT)} <a href="${PROFILE}" style="color:#2D5F3F;font-weight:bold">Add it on your profile</a>.</p>` : ''}
 <p style="${p}">If something doesn't work the way you expect, or you have an idea that would make it more useful, reply to this email and it comes straight to me.</p>
 <p style="margin:0">Alex<br><a href="${SITE}" style="color:#2D5F3F">gabriolaconnects.ca</a></p>
 </div></body></html>`;
@@ -108,7 +117,7 @@ export async function GET(request: NextRequest) {
   const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
   const { data: pending, error } = await supabase
     .from('users')
-    .select('id, email, first_name, full_name, welcome_email_attempts')
+    .select('id, email, first_name, full_name, postal_code, welcome_email_attempts')
     .is('welcome_email_sent_at', null)
     .lt('welcome_email_attempts', MAX_ATTEMPTS)
     .gte('created_at', since)
@@ -139,14 +148,15 @@ export async function GET(request: NextRequest) {
       .eq('id', m.id);
 
     const name = firstName(m.first_name, m.full_name);
+    const askPostal = !(m.postal_code || '').trim();
     try {
       await transport.sendMail({
         from: { name: 'Gabriola Connects', address: user },
         replyTo,
         to: m.email,
         subject: 'Welcome to Gabriola Connects',
-        text: welcomeText(name, replyTo),
-        html: welcomeHtml(name),
+        text: welcomeText(name, replyTo, askPostal),
+        html: welcomeHtml(name, askPostal),
       });
       await supabase.from('users').update({ welcome_email_sent_at: new Date().toISOString() }).eq('id', m.id);
       results.push({ id: m.id, status: 'sent' });
