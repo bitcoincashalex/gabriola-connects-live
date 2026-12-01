@@ -1,5 +1,6 @@
 // Path: components/Ferry.tsx
-// Version: 4.3.0 - Sailings cancelled in a BC Ferries service notice are shown as cancelled in both
+// Version: 4.3.1 - Crossing takes about 25 minutes (BC Ferries' figure; was "about 20")
+// Previous: 4.3.0 - Sailings cancelled in a BC Ferries service notice are shown as cancelled in both
 //                  directions (BC Ferries' live page can still say "Upcoming"), and sailings at risk
 //                  of cancellation are marked. "Next" is the next sailing that is actually running;
 //                  a cancelled one before it is mentioned above it.
@@ -23,7 +24,7 @@
 //                  show actual departure times, delays and cancellations. If the schedule fails to
 //                  load it now says so, instead of "No more sailings today".
 // Earlier: 2.3.0 - Added "Refresh Status" label to refresh button for clarity
-// Date: 2026-11-17
+// Date: 2026-12-01
 
 'use client';
 
@@ -339,7 +340,7 @@ export default function Ferry() {
         </div>
 
         <p className="text-[13px] text-[#5B6660] px-1">
-          Crossing takes about 20 minutes. Check-in closes 10 minutes before departure from Gabriola, 3 minutes from Nanaimo.
+          Crossing takes about 25 minutes. Check-in closes 10 minutes before departure from Gabriola, 3 minutes from Nanaimo.
         </p>
 
         {/* BC Ferries terminal webcams */}
