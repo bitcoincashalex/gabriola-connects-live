@@ -4,7 +4,9 @@
 //   ComingUpWidget        the next three special events after today (no weekly programs)
 // Both read one shared download of the events from four weeks back to six weeks ahead; the weeks
 // back are what lets lib/eventKind.ts tell a weekly program from a one-off.
-// Version: 1.3.1 - gabriolaTimeNow(): the time now in Gabriola ("9:39 AM"), for the front page strip
+// Version: 1.4.0 - Today card: a special event pulled ahead of earlier programs says "Also today" next to
+//                  its Special tag, so a 6:30 PM event above a 10:30 AM program doesn't look like a mistake
+// Previous: 1.3.1 - gabriolaTimeNow(): the time now in Gabriola ("9:39 AM"), for the front page strip
 // Previous: 1.3.0 - Today card: something already under way says "On now" and when it ends, not its
 //                  start time, and doesn't take one of the two "next" places
 // Previous: 1.2.0 - Today card: the next two things by time always come first, special or not, so
@@ -12,7 +14,7 @@
 // Previous: 1.1.0 - Today card: special events come first and are marked "Special", so a one-off
 //                  (like the Remembrance Day gathering) isn't buried under the day's programs
 // Previous: 1.0.0
-// Date: 2026-11-15
+// Date: 2026-12-11
 
 'use client';
 
@@ -194,6 +196,9 @@ export function TodayEventsWidget() {
             <span className="block text-[15px] font-semibold leading-snug line-clamp-2"><Dot category={e.category} />{e.title}</span>
             {!programs.has(e.id) && (
               <span className="inline-block mt-0.5 mr-1.5 px-1.5 py-0.5 rounded-full bg-[#FBEFD5] text-[#7A4A00] text-[11px] font-bold uppercase tracking-wide">Special</span>
+            )}
+            {!programs.has(e.id) && !nextUp.includes(e) && (
+              <span className="inline-block mt-0.5 text-[12px] font-semibold text-[#5B6660]">Also today</span>
             )}
             {started(e) && (
               <span className="block text-[13px] text-[#5B6660]">
