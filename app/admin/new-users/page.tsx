@@ -1,5 +1,7 @@
 // Path: app/admin/new-users/page.tsx
-// Version: 1.2.0 - Three choices for each new member: Verify Resident, Not a Resident (still a full
+// Version: 1.3.0 - Spam / Fake also hides every forum post and reply the account made (they can be
+//                  restored from Admin > Forum > Deleted posts). Needs sql/2026-12-26-forum-spam-cleanup.sql
+// Previous: 1.2.0 - Three choices for each new member: Verify Resident, Not a Resident (still a full
 //                  member, no Resident badge) and Spam / Fake (banned). Undo puts them back to pending.
 //                  Email opens a short note asking where they live. Needs sql/2026-11-05-resident-review.sql.
 // Previous: 1.1.0 - Verify Resident works: uses the verify_resident() database function (the old
@@ -111,7 +113,7 @@ export default function NewUsersPage() {
   };
 
   const review = async (u: NewUser, choice: Review) => {
-    if (choice === 'spam' && !confirm(`Mark ${u.full_name || u.email} as spam / fake? This bans the account. You can undo it.`)) {
+    if (choice === 'spam' && !confirm(`Mark ${u.full_name || u.email} as spam / fake? This bans the account and hides all its forum posts and replies. You can undo the ban; hidden posts can be restored from Deleted posts.`)) {
       return;
     }
     const userId = u.id;
@@ -385,7 +387,7 @@ export default function NewUsersPage() {
           <li>• <strong>When in doubt:</strong> Email them to confirm residency</li>
           <li>• <strong>Verify Resident:</strong> Resident badge, can post and comment</li>
           <li>• <strong>Not a Resident:</strong> still a full member who can post and comment, no Resident badge. Limit their forum use on Admin &gt; Users if needed</li>
-          <li>• <strong>Spam / Fake:</strong> bans the account. Undo lifts the ban. Deleting an account is still done in Supabase</li>
+          <li>• <strong>Spam / Fake:</strong> bans the account and hides its forum posts and replies. Undo lifts the ban; hidden posts can be restored from Admin › Forum › Deleted posts. Deleting an account is still done in Supabase</li>
         </ul>
       </div>
     </div>

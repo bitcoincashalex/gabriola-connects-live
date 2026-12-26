@@ -1,5 +1,8 @@
 // Path: app/community/thread/[id]/page.tsx
-// Version: 6.1.0 - Community Voices posts are marked OPINION, with a line saying the views are the
+// Version: 6.2.0 - Super admins and forum admins see Delete on every post, so spam can be removed
+//                  where you see it (Edit stays with the writer). Date: 2026-12-26.
+//                  Needs sql/2026-12-26-forum-spam-cleanup.sql
+// Previous: 6.1.0 - Community Voices posts are marked OPINION, with a line saying the views are the
 //                  writer's own. Date: 2026-11-17
 // Previous: 6.0.1 - Your own anonymous post shows Edit/Delete again (anonymous posts no longer carry
 //                  your account id; the database says which are yours). Date: 2026-10-18
@@ -44,6 +47,7 @@ export default function ThreadPage() {
   const [replyCount, setReplyCount] = useState(0);
   const [refreshKey, setRefreshKey] = useState(0);
   const [isOwnPost, setIsOwnPost] = useState(false);
+  const isForumAdmin = !!user && (user.is_super_admin || (user as any).admin_forum === true);
   const [showMessageModal, setShowMessageModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
@@ -334,8 +338,9 @@ export default function ThreadPage() {
 
             <div className="flex items-center gap-1 ml-auto">
               <ShareButton url={shareUrl} title={thread.title} />
-              {isOwnPost && (
+              {(isOwnPost || isForumAdmin) && (
                 <>
+                  {isOwnPost && (
                   <button
                     onClick={() => setShowEditModal(true)}
                     className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 rounded-lg font-semibold text-blue-700 hover:bg-blue-50"
@@ -343,6 +348,7 @@ export default function ThreadPage() {
                     <Edit className="w-4 h-4" aria-hidden="true" />
                     Edit
                   </button>
+                  )}
                   <button
                     onClick={handleDeleteThread}
                     className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 rounded-lg font-semibold text-red-700 hover:bg-red-50"
